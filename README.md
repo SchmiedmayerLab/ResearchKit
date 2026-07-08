@@ -5,15 +5,15 @@ ResearchKit Framework
 ===========
 
 > [!NOTE]  
-> This repository is a [StanfordBDHG](https://github.com/StanfordBDHG) fork of the [ResearchKit project](https://github.com/ResearchKit/ResearchKit) by Apple, adding support for:
+> This repository is a [SchmiedmayerLab](https://github.com/SchmiedmayerLab) fork of the [ResearchKit project](https://github.com/ResearchKit/ResearchKit) by Apple, adding support for:
 > - The [Swift Package Manager](https://www.swift.org/documentation/package-manager/) by building ResearchKit to an [XCFramework](https://developer.apple.com/documentation/xcode/creating-a-multi-platform-binary-framework-bundle) via GitHub Actions and exposing the built XCFramework as a SPM binary target to speed up build times of projects / packages consuming our ResearchKit fork.
-> - SwiftUI support to easily interact with the `ORKTaskViewController` using the [`ORKOrderedTaskView`](https://swiftpackageindex.com/stanfordbdhg/researchkit/documentation/researchkitswiftui/orkorderedtaskview).
+> - SwiftUI support to easily interact with the `ORKTaskViewController` using the [`ORKOrderedTaskView`](https://swiftpackageindex.com/SchmiedmayerLab/ResearchKit/documentation/researchkitswiftui/orkorderedtaskview).
 > - Building ResearchKit with enabled [Swift's C++ Interoperability](https://www.swift.org/documentation/cxx-interop/), requiring minor code adjustments (not additive) to the ResearchKit codebase.
 > - Building ResearchKit natively on [visionOS to run on Apple Vision Pro](https://developer.apple.com/visionos/).
 
-[![Create XCFramework and Release](https://github.com/StanfordBDHG/ResearchKit/actions/workflows/release.yml/badge.svg)](https://github.com/StanfordBDHG/ResearchKit/actions/workflows/release.yml)
-[![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FStanfordBDHG%2FResearchKit%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/StanfordBDHG/ResearchKit)
-[![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FStanfordBDHG%2FResearchKit%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/StanfordBDHG/ResearchKit)
+[![Create XCFramework and Release](https://github.com/SchmiedmayerLab/ResearchKit/actions/workflows/release.yml/badge.svg)](https://github.com/SchmiedmayerLab/ResearchKit/actions/workflows/release.yml)
+[![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FSchmiedmayerLab%2FResearchKit%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/SchmiedmayerLab/ResearchKit)
+[![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FSchmiedmayerLab%2FResearchKit%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/SchmiedmayerLab/ResearchKit)
 [![License](https://img.shields.io/badge/license-BSD-green.svg?style=flat)](https://github.com/ResearchKit/ResearchKit#license)
 
 
@@ -52,7 +52,7 @@ View the *ResearchKit framework* documentation by setting ResearchKit as your ta
 
 ### Installation<a name="installation"></a>
 
-Follow the article about [Adding Package Dependencies to Your App](https://developer.apple.com/documentation/xcode/adding-package-dependencies-to-your-app) using the following repository URL: `https://github.com/StanfordBDHG/ResearchKit`.
+Follow the article about [Adding Package Dependencies to Your App](https://developer.apple.com/documentation/xcode/adding-package-dependencies-to-your-app) using the following repository URL: `https://github.com/SchmiedmayerLab/ResearchKit`.
 
 ### ORKCatalog App <a name="orkcatalog-app"></a>
 
@@ -185,3 +185,11 @@ GitHub is our primary forum for ResearchKit. Feel free to open up issues about q
 # License <a name="license"></a>
 
 This project is made available under the terms of a BSD license. See the [LICENSE](LICENSE) file.
+
+
+## Our Research
+
+For more information, visit the [Schmiedmayer Lab GitHub organization](https://github.com/SchmiedmayerLab).
+
+![Stanford and Stanford Medicine logos](https://raw.githubusercontent.com/SchmiedmayerLab/.github/main/assets/stanford-footer-light.png#gh-light-mode-only)
+![Stanford and Stanford Medicine logos](https://raw.githubusercontent.com/SchmiedmayerLab/.github/main/assets/stanford-footer-dark.png#gh-dark-mode-only)

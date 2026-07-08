@@ -4,7 +4,7 @@ Additional support when using ResearchKit with SwiftUI.
 
 <!--
 #
-# This source file is part of the Stanford Biodesign Digital Health Group open-source organization
+# This source file is part of the Schmiedmayer Lab open-source organization
 #
 # SPDX-FileCopyrightText: 2024 Stanford University and the project authors (see CONTRIBUTORS.md)
 #
