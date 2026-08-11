@@ -94,6 +94,15 @@
     XCTAssertEqual([_manager logNames].count, 3);
 }
 
+// The manager recalculates its byte counts on background queues, so a fixed delay
+// is not long enough once the filesystem is slow, as it is on a loaded CI machine.
+- (void)waitForCondition:(BOOL (^)(void))condition {
+    NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:10.0];
+    while (!condition() && deadline.timeIntervalSinceNow > 0) {
+        [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
+    }
+}
+
 - (void)testPreservesParameters {
     _manager.totalBytesThreshold = 10;
     _manager.pendingUploadBytesThreshold = 12;
@@ -224,7 +233,9 @@
     [dm2 finishCurrentLog];
     [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
     [dm1 finishCurrentLog];
-    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
+    [self waitForCondition:^BOOL {
+        return self->_pendingUploadBytesReachedCounter == 1;
+    }];
     
     unsigned long long bytes = _manager.pendingUploadBytes;
     XCTAssertTrue(bytes > _manager.pendingUploadBytesThreshold);
@@ -237,7 +248,9 @@
     } error:nil];
     XCTAssertTrue(success);
     
-    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
+    [self waitForCondition:^BOOL {
+        return self->_manager.pendingUploadBytes < self->_manager.pendingUploadBytesThreshold;
+    }];
     
     bytes = _manager.pendingUploadBytes;
     XCTAssertTrue(bytes < _manager.pendingUploadBytesThreshold);
@@ -248,7 +261,9 @@
     [dm3 finishCurrentLog];
     [dm2 finishCurrentLog];
     [dm1 finishCurrentLog];
-    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
+    [self waitForCondition:^BOOL {
+        return self->_pendingUploadBytesReachedCounter == 2;
+    }];
     
     bytes = _manager.pendingUploadBytes;
     XCTAssertTrue(bytes > _manager.pendingUploadBytesThreshold);
