@@ -82,9 +82,11 @@
 - (void)tearDown {
     [super tearDown];
     _manager.delegate = nil;
+    // A callback already running on the manager's serial queue outlives clearing the delegate, so
+    // wait it out with a synchronous call, then let whatever it posted to the main queue land here
+    // rather than against the counters of whichever test runs next.
+    (void)[_manager logNames];
     _manager = nil;
-    // Let any callback queued before the delegate was cleared land here, rather than against the
-    // counters of whichever test runs next.
     [[NSRunLoop mainRunLoop] runUntilDate:[NSDate date]];
     _pendingUploadBytesReachedCounter = 0;
     _totalBytesReachedCounter = 0;
