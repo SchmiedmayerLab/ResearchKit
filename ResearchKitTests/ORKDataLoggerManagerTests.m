@@ -48,14 +48,20 @@
 
 @implementation ORKDataLoggerManagerTests
 
+// The manager sends these from its own serial queue, while the tests read the counters on the main
+// thread, so the updates hop to the main queue to keep both sides on one thread.
 - (void)dataLoggerManager:(ORKDataLoggerManager *)dataLogger pendingUploadBytesReachedThreshold:(unsigned long long)pendingUploadBytes {
-    _pendingUploadBytesReachedCounter ++;
-    _lastPendingUploadBytes = pendingUploadBytes;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        self->_lastPendingUploadBytes = pendingUploadBytes;
+        self->_pendingUploadBytesReachedCounter ++;
+    });
 }
 
 - (void)dataLoggerManager:(ORKDataLoggerManager *)dataLogger totalBytesReachedThreshold:(unsigned long long)totalBytes {
-    _totalBytesReachedCounter ++;
-    _lastTotalBytes = totalBytes;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        self->_lastTotalBytes = totalBytes;
+        self->_totalBytesReachedCounter ++;
+    });
 }
 
 - (void)setUp {
@@ -77,6 +83,9 @@
     [super tearDown];
     _manager.delegate = nil;
     _manager = nil;
+    // Let any callback queued before the delegate was cleared land here, rather than against the
+    // counters of whichever test runs next.
+    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate date]];
     _pendingUploadBytesReachedCounter = 0;
     _totalBytesReachedCounter = 0;
     
