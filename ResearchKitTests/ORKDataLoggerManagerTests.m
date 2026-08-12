@@ -48,14 +48,20 @@
 
 @implementation ORKDataLoggerManagerTests
 
+// The manager sends these from its own serial queue, while the tests read the counters on the main
+// thread, so the updates hop to the main queue to keep both sides on one thread.
 - (void)dataLoggerManager:(ORKDataLoggerManager *)dataLogger pendingUploadBytesReachedThreshold:(unsigned long long)pendingUploadBytes {
-    _pendingUploadBytesReachedCounter ++;
-    _lastPendingUploadBytes = pendingUploadBytes;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        self->_lastPendingUploadBytes = pendingUploadBytes;
+        self->_pendingUploadBytesReachedCounter ++;
+    });
 }
 
 - (void)dataLoggerManager:(ORKDataLoggerManager *)dataLogger totalBytesReachedThreshold:(unsigned long long)totalBytes {
-    _totalBytesReachedCounter ++;
-    _lastTotalBytes = totalBytes;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        self->_lastTotalBytes = totalBytes;
+        self->_totalBytesReachedCounter ++;
+    });
 }
 
 - (void)setUp {
@@ -76,7 +82,12 @@
 - (void)tearDown {
     [super tearDown];
     _manager.delegate = nil;
+    // A callback already running on the manager's serial queue outlives clearing the delegate, so
+    // wait it out with a synchronous call, then let whatever it posted to the main queue land here
+    // rather than against the counters of whichever test runs next.
+    (void)[_manager logNames];
     _manager = nil;
+    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate date]];
     _pendingUploadBytesReachedCounter = 0;
     _totalBytesReachedCounter = 0;
     
@@ -92,6 +103,15 @@
     [_manager addJSONDataLoggerForLogName:@"test3"];
     
     XCTAssertEqual([_manager logNames].count, 3);
+}
+
+// The manager recalculates its byte counts on background queues, so a fixed delay
+// is not long enough once the filesystem is slow, as it is on a loaded CI machine.
+- (void)waitForCondition:(BOOL (^)(void))condition {
+    NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:10.0];
+    while (!condition() && deadline.timeIntervalSinceNow > 0) {
+        [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
+    }
 }
 
 - (void)testPreservesParameters {
@@ -224,7 +244,9 @@
     [dm2 finishCurrentLog];
     [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
     [dm1 finishCurrentLog];
-    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
+    [self waitForCondition:^BOOL {
+        return self->_pendingUploadBytesReachedCounter == 1;
+    }];
     
     unsigned long long bytes = _manager.pendingUploadBytes;
     XCTAssertTrue(bytes > _manager.pendingUploadBytesThreshold);
@@ -237,7 +259,9 @@
     } error:nil];
     XCTAssertTrue(success);
     
-    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
+    [self waitForCondition:^BOOL {
+        return self->_manager.pendingUploadBytes < self->_manager.pendingUploadBytesThreshold;
+    }];
     
     bytes = _manager.pendingUploadBytes;
     XCTAssertTrue(bytes < _manager.pendingUploadBytesThreshold);
@@ -248,7 +272,9 @@
     [dm3 finishCurrentLog];
     [dm2 finishCurrentLog];
     [dm1 finishCurrentLog];
-    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
+    [self waitForCondition:^BOOL {
+        return self->_pendingUploadBytesReachedCounter == 2;
+    }];
     
     bytes = _manager.pendingUploadBytes;
     XCTAssertTrue(bytes > _manager.pendingUploadBytesThreshold);
